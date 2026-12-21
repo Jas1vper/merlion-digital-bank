@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FX Chart Dashboard</title>
+  <style>
+    :root {
+      --primary-color: #0070f3;
+      --secondary-color: #00b894;
+      --background-gradient: linear-gradient(135deg, #00b894, #0984e3);
+      --text-color: #2d3436;
+      --card-bg: #f0fcf9;
+      --card-border: #c6f0dc;
+      --shadow: rgba(0, 184, 148, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background-gradient);
+      color: var(--text-color);
+      min-height: 100vh;
+    }
+    header {
+      background: black;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+      user-select: none;
+      cursor: default;
+    }
+    nav a {
+      margin-left: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      color: white;
+      transition: color 0.3s ease;
+    }
+    nav a:hover { color: var(--secondary-color); }
+    main { padding: 40px 20px; display: flex; justify-content: center; }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: white;
+      border-radius: 16px;
+      padding: 30px 40px;
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+    h2 {
+      color: var(--primary-color);
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    label {
+      font-weight: 600;
+      margin-right: 10px;
+      color: var(--secondary-color);
+    }
+    select, button {
+      padding: 8px 14px;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 1.5px solid #ccc;
+      margin-right: 10px;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+    select:focus, button:hover { border-color: var(--primary-color); outline: none; }
+    #chart { margin-top: 30px; height: 400px; }
+    .back-btn {
+      display: inline-block;
+      margin-top: 30px;
+      background-color: var(--primary-color);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 6px 12px rgba(0, 112, 243, 0.5);
+      transition: background-color 0.3s ease;
+    }
+    .back-btn:hover { background-color: #005bb5; }
+  </style>
+  <script src="https://unpkg.com/lightweight-charts@3.4.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+
+<body>
+  <header>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <div class="logo">
+    <i class="fas fa-university" style="margin-right: 10px;"></i> Merlion Digital Bank
+  </div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('fx_news') }}">News</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </nav>
+</header>
+
+  <main>
+    <div class="container">
+      <h2>FX Chart Dashboard</h2>
+      <div>
+        <label for="pair-select">Currencies:</label>
+        <select id="pair-select">
+          {% for pair, symbol in fx_symbols.items() %}
+          <option value="{{ pair.split('/')[0] }},{{ pair.split('/')[1] }}">{{ pair }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="period-select">Period:</label>
+        <select id="period-select">
+          <option value="1d">1 Day</option>
+          <option value="7d">7 Days</option>
+          <option value="30d">30 Days</option>
+          <option value="60d">60 Days</option>
+        </select>
+
+        <button id="load-chart">Load Chart</button>
+      </div>
+
+      <div id="chart"></div>
+
+      <a href="{{ url_for('dashboard') }}" class="back-btn">Back to Dashboard</a>
+    </div>
+  </main>
+
+<script>
+const chartContainer = document.getElementById('chart');
+let chart = LightweightCharts.createChart(chartContainer, {
+  width: chartContainer.clientWidth,
+  height: 400,
+  layout: { backgroundColor: '#ffffff', textColor: '#333' },
+  grid: { vertLines: { color: '#eee' }, horzLines: { color: '#eee' } },
+  timeScale: { timeVisible: true, secondsVisible: false },
+  crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+});
+let lineSeries = chart.addLineSeries();
+
+async function loadRealFXData() {
+  const symbol = document.getElementById('pair-select').value; // e.g. "EUR,USD"
+  const period = document.getElementById('period-select').value;
+  const daysMap = { "1d": 1, "7d": 7, "30d": 30, "60d": 60 };
+  const days = daysMap[period] || 7;
+
+  const [base, target] = symbol.split(',');
+
+  const endDate = new Date();
+  const startDate = new Date();
+  startDate.setDate(endDate.getDate() - days);
+
+  const formatDate = (d) => d.toISOString().split('T')[0];
+  const url = `https://api.frankfurter.app/${formatDate(startDate)}..${formatDate(endDate)}?from=${base}&to=${target}`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.rates || Object.keys(data.rates).length === 0) {
+      alert(`No data found for ${base}/${target} in selected period.`);
+      return;
+    }
+
+    const chartData = Object.entries(data.rates).map(([date, rateObj]) => {
+      const time = Math.floor(new Date(date).getTime() / 1000);
+      return { time, value: rateObj[target] };
+    }).sort((a, b) => a.time - b.time);
+
+    lineSeries.setData(chartData);
+    chart.timeScale().fitContent();
+  } catch (err) {
+    console.error("Error loading FX data:", err);
+  }
+}
+
+loadRealFXData();
+document.getElementById('load-chart').addEventListener('click', loadRealFXData);
+
+window.addEventListener('resize', () => {
+  chart.applyOptions({ width: chartContainer.clientWidth });
+});
+</script>
+</body>
+</html>

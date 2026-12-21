@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome | Merlion Digital Bank</title>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary-color: #0070f3;
+      --secondary-color: #00b894;
+      --background-gradient: linear-gradient(135deg, #00b894, #0984e3);
+      --text-color: #ffffff;
+      --button-bg: #0984e3;
+      --button-hover-bg: #065f9e;
+      --shadow: rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background-gradient);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: var(--text-color);
+      overflow-x: hidden;
+    }
+
+    /* Main content */
+    main {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 20px;
+      text-align: center;
+      animation: fadeIn 1s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+      gap: 24px;
+      max-width: 480px;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h2, p {
+      color: var(--text-color);
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    p {
+      font-size: 1.2rem;
+      line-height: 1.4;
+    }
+
+    .paypal-login-btn {
+      background-color: var(--button-bg);
+      color: white;
+      font-weight: 700;
+      padding: 16px 36px;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      text-decoration: none;
+      transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 6px 12px rgba(9, 132, 227, 0.5);
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+      margin-top: 12px;
+    }
+
+    .paypal-login-btn:hover {
+      background-color: var(--button-hover-bg);
+      transform: scale(1.05);
+      box-shadow: 0 8px 16px rgba(9, 132, 227, 0.8);
+    }
+
+    .footer {
+      margin-top: 40px;
+      font-size: 0.85rem;
+      color: #ddd;
+      user-select: none;
+    }
+
+    /* Merlion image styles */
+    .merlion-img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      user-select: none;
+      object-fit: cover;
+    }
+
+    @media screen and (max-width: 500px) {
+      main {
+        max-width: 90%;
+        padding: 40px 15px;
+      }
+
+      h2 {
+        font-size: 2rem;
+      }
+
+      p {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <img
+      class="merlion-img"
+      src="https://www.historyhit.com/app/uploads/bis-images/5166450/Merlion-Statue-788x537.jpg?x92500"
+      alt="Singapore Merlion"
+      loading="lazy"
+    />
+    <h2>Welcome to Merlion Digital Bank</h2>
+    <p>Securely log in with PayPal to begin your FX investment journey.</p>
+    <a class="paypal-login-btn" href="/login">Login with PayPal</a>
+    <div class="footer">
+      &copy; 2025 Merlion Digital Bank. All rights reserved.
+    </div>
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Merlion FX Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary-color: #0070f3;
+      --secondary-color: #00b894;
+      --gradient-bg: linear-gradient(135deg, #00b894, #0984e3);
+      --text-color: #2d3436;
+      --card-bg: #ffffff;
+      --input-bg: #f5f5f5;
+      --shadow: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--gradient-bg);
+      color: var(--text-color);
+      min-height: 100vh;
+    }
+
+    header {
+      background: black;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    nav a {
+      margin-left: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      color: white;
+    }
+
+    nav a:hover {
+      color: var(--secondary-color);
+    }
+
+    main {
+      padding: 40px 60px;
+    }
+
+    .dashboard-title {
+      text-align: center;
+      color: white;
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+      font-weight: 700;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .user-section {
+      background: white;
+      padding: 24px 32px;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px var(--shadow);
+      margin-bottom: 40px;
+    }
+
+    .user-section h2 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+
+    .user-section p {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .form-section {
+      background: white;
+      padding: 32px;
+      border-radius: 16px;
+      margin-bottom: 40px;
+      box-shadow: 0 6px 16px var(--shadow);
+    }
+
+    .form-section h3 {
+      margin-bottom: 20px;
+      color: var(--secondary-color);
+      font-size: 1.5rem;
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--input-bg);
+      font-size: 1rem;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0054c4;
+    }
+
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+    }
+
+    .fx-card {
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px var(--shadow);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .fx-card strong {
+      font-size: 1.2rem;
+      display: block;
+      margin-bottom: 8px;
+      color: var(--primary-color);
+    }
+
+    .fx-card span {
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .fx-title {
+      text-align: center;
+      font-size: 1.8rem;
+      color: white;
+      margin-top: 40px;
+      margin-bottom: 20px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+ <header>
+  <div class="logo">
+    <i class="fas fa-university" style="margin-right: 10px;"></i> Merlion Digital Bank
+  </div>
+  <nav>
+    <a href="{{ url_for('fx_news') }}">News</a>
+    <a href="{{ url_for('fx_chart') }}">Chart</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </nav>
+</header>
+
+  <main>
+    <h1 class="dashboard-title">Foreign Exchange Dashboard</h1>
+
+    <!-- User Info -->
+    <div class="user-section">
+      <h2>Welcome, {{ user }}</h2>
+      <p><strong>Email:</strong> {{ email }}</p>
+      <p><strong>Balance:</strong> {{ balance }} {{ currency }}</p>
+    </div>
+
+    <!-- Buy Currency -->
+    <div class="form-section">
+      <h3>Buy Currency</h3>
+      <form method="POST" action="{{ url_for('buy') }}">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ email }}" required />
+
+        <label for="currency">Select Currency</label>
+        <select id="currency" name="currency" required>
+          <option value="" disabled selected>Select a currency</option>
+          {% for pair in rates.keys() %}
+            <option value="{{ pair }}">{{ pair }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="amount">Amount</label>
+        <input type="number" id="amount" name="amount" step="0.01" placeholder="Amount to buy" required />
+
+        <button type="submit">Buy</button>
+      </form>
+    </div>
+
+    <!-- FX Title -->
+    <h2 class="fx-title">Live FX Pairs</h2>
+
+    <!-- FX Rates -->
+    <div class="fx-grid">
+      {% if rates %}
+        {% for pair, rate in rates.items() %}
+          <div class="fx-card">
+            <strong>{{ pair }}</strong>
+            <span>{{ rate }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="fx-card">No FX rates available</div>
+      {% endif %}
+    </div>
+  </main>
+
+</body>
+</html>
